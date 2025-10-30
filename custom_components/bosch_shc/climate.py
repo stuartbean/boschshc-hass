@@ -6,6 +6,7 @@ from homeassistant.components.climate import ClimateEntity
 from homeassistant.components.climate.const import (
     ATTR_HVAC_MODE,
     HVACMode,
+    HVACAction,
     ClimateEntityFeature,
     PRESET_BOOST,
     PRESET_ECO,
@@ -118,12 +119,19 @@ class ClimateControl(SHCEntity, ClimateEntity):
         """Return available hvac modes."""
         return [HVACMode.AUTO, HVACMode.HEAT, HVACMode.OFF]
 
-    # @property
-    # def hvac_action(self):
-    #     if self.valve_tappet_position > 5:
-    #         return CURRENT_HVAC_HEAT
-    #     else:
-    #         return CURRENT_HVAC_IDLE
+    @property
+    def hvac_action(self):
+        """Return the current running hvac operation."""
+        if self.hvac_mode == HVACMode.OFF:
+            return HVACAction.OFF
+        
+        if self.current_temperature is not None and self.target_temperature is not None:
+            if self.current_temperature < self.target_temperature:
+                return HVACAction.HEATING
+            else:
+                return HVACAction.IDLE
+        
+        return HVACAction.IDLE
 
     @property
     def preset_mode(self):
